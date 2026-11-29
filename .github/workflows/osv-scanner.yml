@@ -14,6 +14,13 @@ concurrency:
   group: osv-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Telemetry off for every tool the jobs run (ENGINEERING-TOOL-TELEMETRY).
+  DO_NOT_TRACK: "1"
+  GH_TELEMETRY: "0"
+  NEXT_TELEMETRY_DISABLED: "1"
+  TURBO_TELEMETRY_DISABLED: "1"
+
 jobs:
   # GitHub's dependency graph does not read bun.lock, so Dependabot alerts and dependency review
   # miss the npm packages. OSV-Scanner checks every locked version against the OSV database and
