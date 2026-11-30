@@ -1,0 +1,32 @@
+{
+	"name": "betteroff-cli",
+	"version": "0.1.4",
+	"description": "Read your BetterOff household from the terminal.",
+	"private": true,
+	"type": "module",
+	"license": "MIT",
+	"packageManager": "bun@1.4.4",
+	"bin": {
+		"betteroff": "./src/main.ts"
+	},
+	"scripts": {
+		"build": "bun build src/main.ts --compile --no-compile-autoload-bunfig --no-compile-autoload-dotenv --minify --outfile dist/betteroff",
+		"check:help-voice": "bun scripts/check-help-voice.ts",
+		"lint": "biome check . --diagnostic-level=error",
+		"test": "bun test src/test",
+		"test:output": "bun test src/test/output.test.ts",
+		"typecheck": "tsc -p tsconfig.json"
+	},
+	"dependencies": {
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.7",
+		"@raintree-technology/trellis": "0.3.2",
+		"@types/bun": "1.4.4",
+		"typescript": "7.0.2"
+	},
+	"engines": {
+		"bun": ">=1.4.4"
+	}
+}
