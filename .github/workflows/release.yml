@@ -1,7 +1,8 @@
 name: Release
 
 # Builds the binaries for a version tag, signs and notarizes the macOS ones with Developer ID,
-# attests provenance, publishes a GitHub release, and updates the Homebrew tap.
+# attests provenance and publishes a GitHub release. The mini then points the Homebrew tap at it
+# as betteroff-agent (oss:tap in the betteroff monorepo).
 # Releases are immutable in this organization, so a published binary can never be replaced.
 on:
   push:
@@ -257,39 +258,3 @@ jobs:
 
           On Windows, download betteroff-windows-x64.exe and check it against SHA256SUMS.
           NOTES
-
-  homebrew:
-    needs: publish
-    # A skipped notarize job upstream makes success() false here, so check publish itself.
-    if: always() && needs.publish.result == 'success' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: release
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          path: cli
-      # The deploy key can write only to the tap repository.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: betteroff-finance/homebrew-tap
-          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
-          path: tap
-      - name: Update the formula from the published checksums
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-          REPO: ${{ github.repository }}
-        run: |
-          gh release download "$TAG" --repo "$REPO" --pattern SHA256SUMS --dir release
-          sh cli/scripts/homebrew-formula.sh "${TAG#v}" release/SHA256SUMS > tap/Formula/betteroff.rb
-          cd tap
-          git config user.name "betteroff-cli release"
-          git config user.email "277948009+admin-raintree@users.noreply.github.com"
-          git add Formula/betteroff.rb
-          git diff --cached --quiet && { echo "formula already up to date"; exit 0; }
-          git commit -m "betteroff ${TAG#v}"
-          git push origin HEAD:main
