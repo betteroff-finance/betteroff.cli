@@ -8,15 +8,20 @@ import type { JsonValue } from "./json";
  */
 export const CLIENT_ID = "https://betteroff.finance/oauth/cli.json";
 
-/** What the CLI's read-only tools need, plus a refresh token. The metadata document lists the same. */
+/**
+ * What the CLI's read-only tools need, plus a refresh token. The metadata document lists the same.
+ * BetterOff offers clients:read to business accounts only and leaves it out for a household.
+ */
 export const SCOPES = [
 	"accounts:read",
 	"activity:read",
 	"cashflow:read",
 	"checklist:read",
+	"clients:read",
 	"debts:read",
 	"investments:read",
 	"networth:read",
+	"taxes:read",
 	"transactions:read",
 	"offline_access",
 ];

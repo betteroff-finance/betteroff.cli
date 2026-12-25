@@ -25,7 +25,7 @@ import { ansiStyle, plainStyle, renderPretty, type Style } from "./render";
 import { findTool, type Tool, toolsFromSpec, toolsSpecSchema } from "./spec";
 import { safeJson, safeText } from "./text";
 
-export const VERSION = "0.1.4";
+export const VERSION = "0.1.5";
 
 const USER_AGENT = `betteroff-cli/${VERSION}`;
 
@@ -267,6 +267,10 @@ async function resolveToken(deps: CliDeps): Promise<Credential | null> {
 
 	return { token, source: "browser sign-in", renew: () => accessToken(store, true) };
 }
+
+/** A sign-in keeps the scopes it was approved with, so one made before a scope existed lacks it. */
+const NEEDS_NEW_SIGN_IN =
+	"This sign-in does not have the permission this command needs. To approve it, run: betteroff login\nIf it still fails after that, this command is not available to a browser sign-in on your account.";
 
 function errorMessage(status: number, body: JsonValue, retryAfter: string | null): string {
 	const parsed = errorBodySchema.safeParse(body).data;
@@ -692,6 +696,14 @@ async function signedInCall(deps: CliDeps, tool: Tool, args: JsonValue) {
 
 		if (renewed) result = await callTool(deps, renewed, tool, args);
 	}
+
+	// Only a browser sign-in: an API token gets its scopes in BetterOff's settings.
+	if (
+		resolved.renew &&
+		result.status === 403 &&
+		errorBodySchema.safeParse(result.body).data?.code === "INSUFFICIENT_SCOPE"
+	)
+		throw new ApiError(NEEDS_NEW_SIGN_IN);
 
 	return result;
 }

@@ -24,6 +24,7 @@ function authServer(options: { serverMetadata?: Record<string, string> } = {}) {
 		revoked: [] as string[],
 		toolTokens: [] as string[],
 		rejectNextToolCall: false,
+		missingScope: false,
 		revokeUnreachable: false,
 	};
 
@@ -94,6 +95,12 @@ function authServer(options: { serverMetadata?: Record<string, string> } = {}) {
 
 				return Response.json({ message: "expired" }, { status: 401 });
 			}
+
+			if (world.missingScope)
+				return Response.json(
+					{ ok: false, code: "INSUFFICIENT_SCOPE", error: "Insufficient scope." },
+					{ status: 403 },
+				);
 
 			return token === world.accessToken
 				? Response.json(accounts)
@@ -302,6 +309,21 @@ describe("signed-in requests", () => {
 
 		expect(await run(["accounts"], harness.deps)).toBe(0);
 		expect(world.toolTokens).toEqual(["at-1", "at-2"]);
+	});
+
+	test("asks for the scopes the client and tax commands need", () => {
+		expect(SCOPES).toContain("clients:read");
+		expect(SCOPES).toContain("taxes:read");
+	});
+
+	test("says to sign in again when the sign-in is older than the scope a command needs", async () => {
+		const { world, harness } = await signedIn(10_000_000);
+
+		world.missingScope = true;
+
+		expect(await run(["accounts"], harness.deps)).toBe(1);
+		expect(harness.stderr()).toContain("To approve it, run: betteroff login");
+		expect(world.toolTokens).toHaveLength(1);
 	});
 
 	test("asks the user to sign in again when the refresh token is refused", async () => {
