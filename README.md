@@ -142,6 +142,20 @@ betteroff recurring --json | jq '.data'
 
 Lists are paged. When there is more, the footer prints the `--cursor` value for the next page.
 
+### Business accounts
+
+These commands need a business account. `betteroff login` also asks for permission to read your clients and what they owe you:
+
+```sh
+betteroff business-profit --start-date 2026-10-01 --end-date 2026-10-31
+betteroff client-profit
+betteroff money-owed --past-due-only
+betteroff bills-owed
+betteroff cash-outlook
+```
+
+If you signed in with version 0.1.4 or earlier, run `betteroff login` again to approve reading clients and taxes.
+
 ### Agents
 
 ```sh
@@ -193,6 +207,7 @@ rm -rf ~/.cache/betteroff
 | `Your BetterOff sign-in has expired or was revoked.` | Run `betteroff login` again. Sign-ins last up to 30 days, and ending the connection in BetterOff's settings revokes it.  |
 | `The system keychain refused the request`            | The keychain is locked, which is common over SSH. Run `security unlock-keychain` on macOS, or use `BETTEROFF_API_TOKEN`. |
 | `Sign-in timed out.`                                 | The browser did not come back within 5 minutes. Over SSH, paste the address the browser ends on.                         |
+| `This sign-in does not have the permission`          | The sign-in is older than the command. Run `betteroff login` again and approve the new permission.                       |
 | A command needs a flag you do not have               | `betteroff <command> --help` lists its flags; required ones are marked.                                                  |
 
 ## Environment variables
