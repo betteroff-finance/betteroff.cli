@@ -50,7 +50,7 @@ The accounts above are made up.
 
 ## Before you start
 
-You need a [BetterOff](https://betteroff.finance/github) account with the accounts and wallets you want to read connected, on any plan, including Core. Some commands need Plus. Every member of the household must turn on Chat data access in BetterOff's Settings before any agent, this CLI included, can read household data.
+You need a [BetterOff](https://betteroff.finance/github) account with the accounts and wallets you want to read connected. Some commands need a subscription or the free trial. Every member of the household must turn on Chat data access in BetterOff's Settings before any agent, this CLI included, can read household data.
 
 ## Install
 
@@ -166,7 +166,7 @@ betteroff agents run scout --wait      # start Scout and wait for its summary an
 betteroff agent-run --run-id <id>      # read a run later
 ```
 
-An agent reads your data, files findings to To-Do, and prepares corrections for you to approve in BetterOff. It never moves money or sends anything. Each agent runs at most once per ten minutes on demand; asking again in that window returns the same run. Agents your plan does not include return the link to start a Plus trial.
+An agent reads your data, files findings to To-Do, and prepares corrections for you to approve in BetterOff. It never moves money or sends anything. Each agent runs at most once per ten minutes on demand; asking again in that window returns the same run. Without a subscription or trial, an agent returns the link to start one.
 
 ## How it works
 
